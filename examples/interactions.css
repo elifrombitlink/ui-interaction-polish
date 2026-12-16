@@ -1,0 +1,46 @@
+/* Illustrative CSS. Map these names to the host design system; do not override it. */
+:root {
+  --interaction-fast: 140ms;
+  --interaction-reveal: 190ms;
+  --interaction-easing: cubic-bezier(.2,.75,.25,1);
+}
+.interaction-target {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  touch-action: manipulation;
+}
+.interaction-target:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.icon-slot { display: inline-grid; inline-size: 1.25em; block-size: 1.25em; }
+.icon-slot > svg { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; }
+.icon-slot > .icon-on { opacity: 0; }
+[aria-expanded="true"] .icon-slot > .icon-on { opacity: 1; }
+[aria-expanded="true"] .icon-slot > .icon-off { opacity: 0; }
+.interaction-target[aria-busy="true"] { cursor: progress; }
+@keyframes local-confirm {
+  0%, 100% { outline: 2px solid transparent; outline-offset: 0; }
+  40% { outline: 2px solid currentColor; outline-offset: 3px; }
+}
+@keyframes local-reveal {
+  from { clip-path: inset(0 0 12% 0); opacity: .7; }
+  to { clip-path: inset(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .interaction-target { transition: transform var(--interaction-fast) var(--interaction-easing); }
+  .interaction-target:active:not(:disabled):not([aria-disabled="true"]) { transform: scale(.98); }
+  .icon-slot > svg { transition: opacity var(--interaction-fast), transform var(--interaction-fast), filter var(--interaction-fast); }
+  .icon-slot > .icon-on { transform: scale(.9); }
+  [aria-expanded="true"] .icon-slot > .icon-on { transform: none; }
+  [aria-expanded="true"] .icon-slot > .icon-off { transform: scale(.9); filter: blur(1px); }
+  .confirmed-once { animation: local-confirm 300ms var(--interaction-easing); }
+  .small-menu:not([hidden]) { animation: local-reveal var(--interaction-reveal) var(--interaction-easing); }
+  .small-menu:focus-within { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .interaction-target, .icon-slot > svg, .confirmed-once, .small-menu {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+@media print { .confirmed-once, .small-menu { animation: none !important; } }
